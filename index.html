@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gotinha Maker Pro | Personagens IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .emotion-card.active { border-color: #2563eb; background-color: #eff6ff; transform: scale(1.05); }
+        .loading-spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #result-image { transition: all 0.5s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-10">
+
+    <div class="max-w-md mx-auto py-8 px-6">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-black text-blue-600 mb-1 italic flex items-center justify-center gap-2">
+                GOTINHA MAKER <span class="not-italic">??</span>
+            </h1>
+            <p class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">Transforme fotos em personagens</p>
+        </header>
+
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 mb-4">
+            <label class="block text-[10px] font-black text-slate-400 uppercase mb-3 italic">1. Envie uma foto real</label>
+            <label for="file-upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:bg-slate-50 transition-all" id="drop-area">
+                <div class="flex flex-col items-center justify-center" id="preview-content">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-width="3" stroke-linecap="round"/></svg>
+                    </div>
+                    <p class="text-xs font-bold text-slate-500">Selecionar Foto</p>
+                </div>
+                <input id="file-upload" type="file" class="hidden" accept="image/*" onchange="handlePreview(event)" />
+            </label>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 mb-6">
+            <label class="block text-[10px] font-black text-slate-400 uppercase mb-3 italic">2. Escolha a Emoção</label>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="setEmotion('happy', this)" class="emotion-card active flex flex-col items-center p-3 border-2 border-slate-100 rounded-2xl transition-all">
+                    <span class="text-2xl mb-1">??</span>
+                    <span class="text-[10px] font-bold uppercase">Feliz</span>
+                </button>
+                <button onclick="setEmotion('angry', this)" class="emotion-card flex flex-col items-center p-3 border-2 border-slate-100 rounded-2xl transition-all">
+                    <span class="text-2xl mb-1">??</span>
+                    <span class="text-[10px] font-bold uppercase">Bravo</span>
+                </button>
+                <button onclick="setEmotion('funny', this)" class="emotion-card flex flex-col items-center p-3 border-2 border-slate-100 rounded-2xl transition-all">
+                    <span class="text-2xl mb-1">??</span>
+                    <span class="text-[10px] font-bold uppercase">Zueira</span>
+                </button>
+            </div>
+        </div>
+
+        <button onclick="generateGotinha()" id="btn-main" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-2xl shadow-lg shadow-blue-200 transition-transform active:scale-95 uppercase text-sm tracking-widest">
+            Gerar Personagem!
+        </button>
+
+        <div id="result-area" class="hidden mt-8 text-center animate-in fade-in duration-500">
+            <div class="relative inline-block bg-white p-3 rounded-[2.5rem] shadow-2xl border-4 border-blue-600">
+                <img id="result-image" src="" class="w-full max-w-[300px] h-auto rounded-[2rem]" />
+                
+                <div id="loader" class="absolute inset-0 bg-white/95 flex flex-col items-center justify-center rounded-[2rem] hidden">
+                    <div class="loading-spin rounded-full h-10 w-10 border-t-4 border-blue-600 border-solid mb-3"></div>
+                    <p class="text-[10px] font-black text-blue-600 tracking-tighter">TRANSFORMANDO MOLÉCULAS...</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-col gap-3">
+                <a id="download-link" href="#" download="meu-gotinha.png" class="bg-slate-900 text-white py-3 px-8 rounded-full font-bold text-xs uppercase tracking-widest hover:bg-black transition-colors">
+                    Baixar Imagem
+                </a>
+                <button onclick="window.location.reload()" class="text-slate-400 text-[10px] font-bold uppercase hover:text-blue-600">Tentar outra foto</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedEmotion = 'happy';
+
+        function setEmotion(emotion, el) {
+            selectedEmotion = emotion;
+            document.querySelectorAll('.emotion-card').forEach(card => card.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function handlePreview(event) {
+            const file = event.target.files[0];
+            const previewContent = document.getElementById('preview-content');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewContent.innerHTML = `<img src="${e.target.result}" class="h-20 w-20 object-cover rounded-full border-2 border-blue-500 shadow-md" />`;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function generateGotinha() {
+            const resultArea = document.getElementById('result-area');
+            const resultImage = document.getElementById('result-image');
+            const loader = document.getElementById('loader');
+            const downloadLink = document.getElementById('download-link');
+
+            resultArea.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+            // Mapeamento de emoções para o Prompt da IA
+            const emotionPrompts = {
+                happy: "extremely_happy_smiling_face_sparkling_eyes",
+                angry: "very_angry_expression_grumpy_face_funny_mad_look",
+                funny: "funny_face_tongue_out_silly_expression_winking"
+            };
+
+            const basePrompt = `cute_character_made_of_liquid_water_drop_shape_${emotionPrompts[selectedEmotion]}_bold_blue_outlines_cartoon_hq_style_vibrant_colors_white_background`;
+            const seed = Math.floor(Math.random() * 888888);
+            const finalUrl = `https://image.pollinations.ai/prompt/${basePrompt}?width=800&height=800&seed=${seed}&nologo=true&model=flux`;
+
+            const img = new Image();
+            img.src = finalUrl;
+            img.onload = () => {
+                resultImage.src = finalUrl;
+                downloadLink.href = finalUrl;
+                loader.classList.add('hidden');
+            };
+        }
+    </script>
+</body>
+</html>
